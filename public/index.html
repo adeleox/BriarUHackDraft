@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BriarUHack Draft</title>
+    <style>
+        body {
+            background-color: #082f49;
+            color: #f0f9ff;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 47, 73, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+        .modal {
+            background: #0369a1;
+            padding: 40px;
+            border-radius: 12px;
+            border: 2px solid #7dd3fc;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 0 20px rgba(125, 211, 252, 0.5);
+        }
+        .modal h2 {
+            color: #e0f2fe;
+            margin-top: 0;
+            font-size: 28px;
+            text-shadow: 0 0 10px #e0f2fe;
+        }
+        .modal p {
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        .btn {
+            background: #38bdf8;
+            color: #082f49;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 15px;
+        }
+        .btn:hover {
+            background: #e0f2fe;
+            box-shadow: 0 0 15px rgba(224, 242, 254, 0.8);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #7dd3fc;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            background-color: #0369a1;
+            box-shadow: 0 4px 15px rgba(125, 211, 252, 0.2);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+            color: #e0f2fe;
+            text-shadow: 0 0 10px #e0f2fe;
+        }
+        .dashboard-info {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            margin-top: 20px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .info-box {
+            background: #0c4a6e;
+            padding: 15px 25px;
+            border-radius: 8px;
+            border: 1px solid #38bdf8;
+            min-width: 250px;
+        }
+        .balance-title, .team-title {
+            font-size: 14px;
+            color: #7dd3fc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .balance-amount {
+            font-size: 28px;
+            color: #e0f2fe;
+            font-weight: bold;
+        }
+        .team-list-container {
+            font-size: 16px;
+            color: #e0f2fe;
+            text-align: left;
+        }
+        .team-list-container ul {
+            list-style-type: square;
+            padding-left: 20px;
+            margin: 5px 0 0 0;
+        }
+        .search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .search-input {
+            padding: 12px;
+            width: 300px;
+            border-radius: 6px;
+            border: 1px solid #38bdf8;
+            background-color: #0c4a6e;
+            color: #f0f9ff;
+            font-size: 16px;
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: #7dd3fc;
+            box-shadow: 0 0 10px rgba(125, 211, 252, 0.5);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+        .card {
+            background-color: #0c4a6e;
+            border: 1px solid #075985;
+            border-radius: 8px;
+            padding: 25px 20px;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #7dd3fc;
+            box-shadow: 0 0 15px rgba(125, 211, 252, 0.3);
+        }
+        .player-img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #38bdf8;
+            background-color: #082f49;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: #e0f2fe;
+            font-size: 22px;
+        }
+        .stats {
+            margin-bottom: 15px;
+            width: 100%;
+        }
+        .stats p {
+            margin: 5px 0;
+            color: #bae6fd;
+        }
+        .cost {
+            font-weight: bold;
+            color: #7dd3fc !important;
+            font-size: 20px;
+            margin-top: 10px !important;
+        }
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .error-modal {
+            border-color: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+        }
+        .error-modal h2 {
+            color: #ef4444;
+            text-shadow: 0 0 10px #ef4444;
+        }
+        .error-btn {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .error-btn:hover {
+            background: #dc2626;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="welcome-overlay">
+        <div class="modal">
+            <h2>Welcome, Coach</h2>
+            <p>Your mission is to assemble the best possible team within your budget constraint. Draft wisely, exploit the weaknesses, and build a legendary roster.</p>
+            <button class="btn" onclick="startDraft()" style="width: auto;">Accept Mission</button>
+        </div>
+    </div>
+
+    <div class="overlay hidden" id="error-overlay" style="display: none; z-index: 2000;">
+        <div class="modal error-modal">
+            <h2>Transaction Failed</h2>
+            <p>You do not have enough budget to draft this player.</p>
+            <button class="btn error-btn" onclick="closeError()" style="width: auto;">Understood</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <h1>BriarUHack Draft</h1>
+        <div class="dashboard-info">
+            <div class="info-box">
+                <div class="balance-title">Current Budget</div>
+                <div class="balance-amount" id="user-balance">$0</div>
+            </div>
+            <div class="info-box">
+                <div class="team-title">My Roster</div>
+                <div class="team-list-container" id="team-list"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="search-container">
+        <input type="text" id="search-bar" class="search-input" placeholder="Search players..." onkeyup="searchPlayers()">
+    </div>
+
+    <div class="grid" id="players-list"></div>
+
+    <script>
+        function startDraft() {
+            const overlay = document.getElementById('welcome-overlay');
+            overlay.classList.add('hidden');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+            fetchDashboardData();
+            fetchPlayers('');
+        }
+
+        function fetchDashboardData() {
+            fetch('/api/user')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('user-balance').innerText = `$${data.balance.toLocaleString()}`;
+                });
+            
+            fetch('/api/team')
+                .then(response => response.json())
+                .then(data => {
+                    const teamContainer = document.getElementById('team-list');
+                    if (data.team.length === 0) {
+                        teamContainer.innerHTML = 'No players drafted yet';
+                    } else {
+                        let listHtml = '<ul>';
+                        data.team.forEach(name => {
+                            listHtml += `<li>${name}</li>`;
+                        });
+                        listHtml += '</ul>';
+                        teamContainer.innerHTML = listHtml;
+                    }
+                });
+        }
+
+        function getWikiImageUrl(playerName, imgElement) {
+            const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(playerName)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const pages = data.query.pages;
+                    const pageId = Object.keys(pages)[0];
+                    if (pageId !== "-1" && pages[pageId].thumbnail) {
+                        imgElement.src = pages[pageId].thumbnail.source;
+                    } else {
+                        imgElement.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="%23082f49"/><text x="50%" y="50%" fill="%2338bdf8" font-family="sans-serif" font-size="50" font-weight="bold" text-anchor="middle" dominant-baseline="central">${playerName.charAt(0)}</text></svg>`;
+                    }
+                })
+                .catch(() => {
+                    imgElement.src = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="%23082f49"/><text x="50%" y="50%" fill="%2338bdf8" font-family="sans-serif" font-size="50" font-weight="bold" text-anchor="middle" dominant-baseline="central">${playerName.charAt(0)}</text></svg>`;
+                });
+        }
+
+        function fetchPlayers(query) {
+            const url = query ? `/api/search?q=${encodeURIComponent(query)}` : '/api/players';
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('players-list');
+                    container.innerHTML = '';
+                    data.forEach(player => {
+                        const div = document.createElement('div');
+                        div.className = 'card';
+                        
+                        const img = document.createElement('img');
+                        img.className = 'player-img';
+                        getWikiImageUrl(player.name, img);
+                        
+                        const statsDiv = document.createElement('div');
+                        statsDiv.className = 'stats';
+                        statsDiv.innerHTML = `
+                            <h3>${player.name}</h3>
+                            <p>Goals: ${player.goals} | Assists: ${player.assists}</p>
+                            <p class="cost">$${player.cost.toLocaleString()}</p>
+                        `;
+                        
+                        const btn = document.createElement('button');
+                        btn.className = 'btn';
+                        btn.innerText = 'Draft to Roster';
+                        btn.onclick = () => draftPlayer(player.id, player.cost);
+                        
+                        div.appendChild(img);
+                        div.appendChild(statsDiv);
+                        div.appendChild(btn);
+                        container.appendChild(div);
+                    });
+                });
+        }
+
+        function searchPlayers() {
+            const query = document.getElementById('search-bar').value;
+            fetchPlayers(query);
+        }
+
+        function draftPlayer(playerId, cost) {
+            fetch('/api/draft', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    player_id: playerId,
+                    cost: cost
+                })
+            })
+            .then(response => {
+                if (response.status === 400) {
+                    showError();
+                    throw new Error('Insufficient funds');
+                }
+                return response.json();
+            })
+            .then(data => {
+                fetchDashboardData();
+            })
+            .catch(error => {
+                console.log(error);
+            });
+        }
+
+        function showError() {
+            const overlay = document.getElementById('error-overlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                overlay.classList.remove('hidden');
+            }, 10);
+        }
+
+        function closeError() {
+            const overlay = document.getElementById('error-overlay');
+            overlay.classList.add('hidden');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
